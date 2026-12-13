@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xavier Alexander</title>
+<style>
+html,body{margin:0;height:100%;background:#05080f;color:#bfe3ff;font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+#wrap{filter:drop-shadow(0 0 22px #4aa3ff);transition:transform .12s ease-out}
+#orb{width:200px;height:200px;border-radius:50%;
+background:conic-gradient(#2a8cff,#bfe3ff,#2a8cff00,#2a8cff);
+-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);
+mask:radial-gradient(circle,transparent 58%,#000 60%);
+animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0;font-weight:300;font-size:20px;letter-spacing:.3em;text-transform:uppercase}
+#st{margin:0;font-size:14px;color:#6fa8d6}
+#mic{width:64px;height:64px;border-radius:50%;border:1px solid #4aa3ff;background:#0b1626;color:#bfe3ff;font-size:26px}
+</style></head><body>
+<div id="wrap"><div id="orb"></div></div>
+<h1>Xavier Alexander</h1>
+<p id="st">Tap chesi matladandi</p>
+<button id="mic" aria-label="Mic">&#127908;</button>
+<script>
+const wrap=document.getElementById('wrap'),st=document.getElementById('st');
+let t;
+function pulse(on){
+  clearInterval(t);
+  if(on){t=setInterval(()=>{wrap.style.transform='scale('+(1+Math.random()*.25)+')'},120)}
+  else{wrap.style.transform='scale(1)'}
+}
+function speak(text){
+  const u=new SpeechSynthesisUtterance(text);
+  u.pitch=.6;u.rate=.85;
+  u.onstart=()=>{st.textContent='Matladutunna…';pulse(true)};
+  u.onend=u.onerror=()=>{pulse(false);st.textContent='Tap chesi matladandi'};
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function reply(q){
+  const s=q.toLowerCase();
+  if(/\b(name|peru|who are you|nuvvu evaru)\b/.test(s))
+    return 'Naa peru Xavier Alexander. Nenu mee personal AI assistant ni.';
+  if(/\b(hello|hi|hey)\b/.test(s))
+    return 'Hello Varun. Nenu Xavier Alexander. Em cheyyali?';
+  return 'Meeru annadi: '+q+'. Nenu Xavier Alexander, mee assistant.';
+}
+function listen(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){speak('Ee browser lo mic support ledu');return}
+  const r=new R();r.lang='en-IN';
+  r.onstart=()=>{st.textContent='Vintunna…';pulse(true)};
+  r.onresult=e=>speak(reply(e.results[0][0].transcript));
+  r.onerror=()=>{pulse(false);st.textContent='Malli try cheyandi'};
+  r.onend=()=>{if(!speechSynthesis.speaking)pulse(false)};
+  r.start();
+}
+document.getElementById('mic').onclick=listen;
+</script></body></html>
